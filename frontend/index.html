@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KPNews — Your Day, Briefed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#2563EB;
+    --blue-dark:#1D4ED8;
+    --blue-tint:#EFF4FF;
+    --bg:#F8FAFC;
+    --card:#FFFFFF;
+    --border:#E2E8F0;
+    --text:#1E293B;
+    --text2:#64748B;
+    --success:#22C55E;
+    --radius-lg:16px;
+    --radius-md:12px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 1px 3px rgba(15,23,42,0.06);
+    --shadow-md: 0 4px 14px rgba(15,23,42,0.06), 0 2px 4px rgba(15,23,42,0.04);
+    --shadow-lg: 0 20px 40px -12px rgba(37,99,235,0.18), 0 8px 16px -8px rgba(15,23,42,0.08);
+    --transition: 200ms cubic-bezier(.4,0,.2,1);
+  }
+
+  [data-theme="dark"]{
+    --blue:#3B82F6;
+    --blue-dark:#2563EB;
+    --blue-tint:rgba(59,130,246,0.12);
+    --bg:#0B1220;
+    --card:#131C2E;
+    --border:#223049;
+    --text:#E5EDF9;
+    --text2:#8CA0BC;
+    --success:#34D399;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 4px 14px rgba(0,0,0,0.35);
+    --shadow-lg: 0 20px 40px -12px rgba(0,0,0,0.5);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    transition: background var(--transition), color var(--transition);
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{ font-family:'Poppins',sans-serif; letter-spacing:-0.01em; }
+
+  .app{
+    max-width:1440px;
+    margin:0 auto;
+    padding:0 40px 80px;
+  }
+
+  /* ---------- TOP NAV ---------- */
+  .topnav{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:24px;
+    padding:16px 40px;
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:saturate(180%) blur(8px);
+  }
+  .logo{ display:flex; align-items:center; gap:10px; }
+  .logo-mark{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,var(--blue),var(--blue-dark));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow: var(--shadow-sm);
+    flex-shrink:0;
+  }
+  .logo-text{ font-family:'Poppins',sans-serif; font-weight:700; font-size:20px; }
+  .logo-text span{ color:var(--blue); }
+
+  .search-wrap{
+    flex:1; max-width:480px;
+    position:relative;
+  }
+  .search-wrap input{
+    width:100%;
+    padding:11px 16px 11px 42px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--border);
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    outline:none;
+    transition: border-color var(--transition), box-shadow var(--transition);
+  }
+  .search-wrap input:focus{
+    border-color:var(--blue);
+    box-shadow:0 0 0 4px var(--blue-tint);
+  }
+  .search-wrap svg{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    color:var(--text2); pointer-events:none;
+  }
+
+  .nav-actions{ display:flex; align-items:center; gap:10px; }
+  .icon-btn{
+    width:40px;height:40px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:var(--card);
+    color:var(--text2);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition: all var(--transition);
+  }
+  .icon-btn:hover{ border-color:var(--blue); color:var(--blue); background:var(--blue-tint); transform:translateY(-1px); }
+  .icon-btn:active{ transform:translateY(0); }
+  .icon-btn.spin:active svg{ animation: spin 600ms ease; }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+
+  .avatar{
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg,#60A5FA,var(--blue-dark));
+    display:flex;align-items:center;justify-content:center;
+    color:white; font-weight:600; font-size:14px;
+    cursor:pointer; border:2px solid var(--card); box-shadow:var(--shadow-sm);
+    flex-shrink:0;
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{ margin-top:40px; }
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .section-head h2{ font-size:19px; font-weight:600; margin:0; }
+  .section-sub{ color:var(--text2); font-size:13px; }
+
+  /* ---------- HERO ---------- */
+  .hero-card{
+    display:grid;
+    grid-template-columns: 1.1fr 1fr;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    box-shadow:var(--shadow-md);
+    transition: box-shadow var(--transition), transform var(--transition);
+    position:relative;
+  }
+  .hero-card:hover{ box-shadow:var(--shadow-lg); transform:translateY(-2px); }
+  .hero-media{ position:relative; min-height:360px; overflow:hidden; }
+  .hero-media img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform 600ms ease; }
+  .hero-card:hover .hero-media img{ transform:scale(1.04); }
+
+  .badge-breaking{
+    position:absolute; top:18px; left:18px;
+    background:#DC2626; color:white;
+    font-size:11.5px; font-weight:700; letter-spacing:0.04em;
+    padding:6px 12px 6px 10px; border-radius:999px;
+    display:flex; align-items:center; gap:6px;
+    text-transform:uppercase;
+    box-shadow: 0 4px 12px rgba(220,38,38,0.35);
+  }
+  .pulse-dot{
+    width:7px;height:7px;border-radius:50%; background:#fff;
+    box-shadow:0 0 0 rgba(255,255,255,0.6);
+    animation: pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(255,255,255,0.55); }
+    70%{ box-shadow:0 0 0 8px rgba(255,255,255,0); }
+    100%{ box-shadow:0 0 0 0 rgba(255,255,255,0); }
+  }
+
+  .hero-body{ padding:36px 40px; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+  .hero-cat{ color:var(--blue); font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+  .hero-body h1{ font-size:28px; line-height:1.28; font-weight:700; margin:0; }
+  .hero-body p{ color:var(--text2); font-size:14.5px; line-height:1.65; margin:0; }
+  .meta-row{ display:flex; align-items:center; gap:10px; color:var(--text2); font-size:13px; margin-top:2px; }
+  .meta-row .dot{ width:3px;height:3px;border-radius:50%; background:var(--text2); }
+  .source-chip{ font-weight:600; color:var(--text); }
+
+  .btn-primary{
+    align-self:flex-start;
+    margin-top:8px;
+    background:var(--blue);
+    color:white; border:none;
+    padding:11px 22px;
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-weight:600; font-size:14px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+    box-shadow: 0 6px 16px rgba(37,99,235,0.28);
+  }
+  .btn-primary:hover{ background:var(--blue-dark); transform:translateY(-1px); box-shadow:0 8px 20px rgba(37,99,235,0.36); }
+  .btn-primary:active{ transform:translateY(0); }
+
+  /* ---------- FILTER BAR ---------- */
+  .filter-bar{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:22px 26px;
+    display:flex; flex-wrap:wrap; align-items:center; gap:16px;
+    box-shadow:var(--shadow-sm);
+  }
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  .field label{ font-size:12px; color:var(--text2); font-weight:600; }
+  select{
+    appearance:none;
+    background:var(--bg) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="%2364748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>') no-repeat right 14px center;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 36px 10px 14px;
+    border-radius:10px;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px; font-weight:500;
+    cursor:pointer;
+    min-width:170px;
+    transition: border-color var(--transition);
+  }
+  select:hover{ border-color:var(--blue); }
+  select:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 4px var(--blue-tint); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; flex:1; }
+  .chip{
+    padding:9px 16px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--bg);
+    color:var(--text2);
+    font-size:13px; font-weight:600;
+    cursor:pointer; user-select:none;
+    transition: all var(--transition);
+  }
+  .chip:hover{ border-color:var(--blue); color:var(--blue); }
+  .chip.active{
+    background:var(--blue); border-color:var(--blue); color:white;
+    box-shadow:0 4px 12px rgba(37,99,235,0.3);
+  }
+
+  .fetch-btn{
+    background:var(--blue); color:white; border:none;
+    padding:11px 24px; border-radius:10px;
+    font-weight:600; font-size:14px;
+    cursor:pointer; display:flex; align-items:center; gap:8px;
+    transition: all var(--transition);
+    box-shadow:0 6px 16px rgba(37,99,235,0.28);
+    white-space:nowrap;
+  }
+  .fetch-btn:hover{ background:var(--blue-dark); transform:translateY(-1px); }
+
+  /* ---------- HEADLINES GRID ---------- */
+  .headline-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+  }
+  .news-card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    display:flex;
+    box-shadow:var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+  .news-card:hover{
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-md);
+    border-color:#C7D7FE;
+  }
+  .news-thumb{ width:150px; flex-shrink:0; overflow:hidden; background:var(--bg); }
+  .news-thumb img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform 500ms ease; }
+  .news-card:hover .news-thumb img{ transform:scale(1.06); }
+
+  .news-body{ padding:18px 20px; display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
+  .news-cat{ font-size:11px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:0.05em; }
+  .news-body h3{ font-size:15.5px; font-weight:600; line-height:1.4; margin:0; }
+.news-body p{ font-size:13px; color:var(--text2); line-height:1.55; margin:0; display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .news-meta{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text2); }
+  .news-meta .dot{ width:3px;height:3px;border-radius:50%; background:var(--text2); }
+  .news-actions{ display:flex; align-items:center; gap:6px; }
+
+  .ghost-icon{
+    width:32px;height:32px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text2); background:transparent; border:none; cursor:pointer;
+    transition: all var(--transition);
+  }
+  .ghost-icon:hover{ background:var(--blue-tint); color:var(--blue); }
+  .ghost-icon.bookmarked{ color:var(--blue); }
+
+  .read-more{
+    font-size:12.5px; font-weight:600; color:var(--blue);
+    background:var(--blue-tint); padding:7px 13px; border-radius:8px;
+    border:none; cursor:pointer; transition: all var(--transition);
+  }
+  .read-more:hover{ background:var(--blue); color:white; }
+
+  /* ---------- SKELETON ---------- */
+  .skeleton{ position:relative; overflow:hidden; background:var(--border); border-radius:8px; }
+  .skeleton::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shimmer 1.4s infinite;
+  }
+  [data-theme="dark"] .skeleton::after{ background:linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); }
+  @keyframes shimmer{ 100%{ transform:translateX(100%);} 0%{ transform:translateX(-100%);} }
+  .skel-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg); overflow:hidden; display:flex; }
+  .skel-thumb{ width:150px; }
+  .skel-lines{ padding:18px 20px; flex:1; display:flex; flex-direction:column; gap:10px; }
+  .skel-line{ height:12px; }
+
+  /* ---------- STATS ---------- */
+  .stats-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .stat-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:22px 24px; display:flex; align-items:center; gap:16px;
+    box-shadow:var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .stat-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-md); }
+  .stat-icon{
+    width:46px;height:46px;border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--blue-tint); color:var(--blue); flex-shrink:0;
+  }
+  .stat-icon.success{ background:rgba(34,197,94,0.12); color:var(--success); }
+  .stat-value{ font-size:22px; font-weight:700; font-family:'Poppins',sans-serif; }
+  .stat-label{ font-size:12.5px; color:var(--text2); margin-top:2px; }
+
+  /* ---------- ACTIONS ---------- */
+  .actions-row{ display:flex; gap:14px; flex-wrap:wrap; }
+  .btn-outline{
+    display:flex; align-items:center; gap:8px;
+    padding:12px 22px; border-radius:10px;
+    border:1px solid var(--border); background:var(--card);
+    color:var(--text); font-weight:600; font-size:14px;
+    cursor:pointer; transition: all var(--transition);
+  }
+  .btn-outline:hover{ border-color:var(--blue); color:var(--blue); background:var(--blue-tint); transform:translateY(-1px); }
+  .btn-outline.success:hover{ border-color:var(--success); color:var(--success); background:rgba(34,197,94,0.08); }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    margin-top:56px; padding-top:28px; border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;
+  }
+  .footer-text{ color:var(--text2); font-size:13px; line-height:1.6; }
+  .footer-text b{ color:var(--text); }
+  .social-icons{ display:flex; gap:10px; }
+  .social-icons a{
+    width:36px;height:36px;border-radius:9px;
+    border:1px solid var(--border); background:var(--card);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text2); transition: all var(--transition);
+  }
+  .social-icons a:hover{ color:var(--blue); border-color:var(--blue); background:var(--blue-tint); transform:translateY(-2px); }
+
+  @media (max-width: 980px){
+    .app{ padding:0 20px 60px; }
+    .topnav{ padding:14px 20px; flex-wrap:wrap; }
+    .hero-card{ grid-template-columns:1fr; }
+    .hero-media{ min-height:220px; }
+    .headline-grid{ grid-template-columns:1fr; }
+    .stats-row{ grid-template-columns:1fr; }
+    .news-card{ flex-direction:column; }
+    .news-thumb{ width:100%; height:160px; }
+  }
+</style>
+</head>
+<body>
+<!--
+  KPNews config:
+  Point this at your deployed Render backend URL (no trailing slash).
+  Defaults to localhost:8000 for local development.
+  Example: window.KPNEWS_API_BASE = "https://kpnews-backend.onrender.com";
+-->
+<script>window.KPNEWS_API_BASE = "http://localhost:8000";</script>
+
+<div class="topnav">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4H16C17.1046 4 18 4.89543 18 6V18C18 19.1046 18.8954 20 20 20H4C2.89543 20 2 19.1046 2 18V6C2 4.89543 2.89543 4 4 4Z" stroke="white" stroke-width="1.7"/><path d="M18 8H20C21.1046 8 22 8.89543 22 10V18C22 19.1046 21.1046 20 20 20" stroke="white" stroke-width="1.7"/><path d="M5.5 8H14.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 11H14.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><path d="M5.5 14H11" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="logo-text">KP<span>News</span></div>
+  </div>
+
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input type="text" id="searchInput" placeholder="Search headlines, topics, or sources...">
+  </div>
+
+  <div class="nav-actions">
+    <button class="icon-btn" id="themeToggle" title="Toggle dark mode">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3V5M12 19V21M5 12H3M21 12H19M18.36 18.36L16.95 16.95M18.36 5.64L16.95 7.05M5.64 18.36L7.05 16.95M5.64 5.64L7.05 7.05" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+    <button class="icon-btn spin" id="refreshBtn" title="Refresh news">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.02944 7.02944 3 12 3C15.1837 3 17.9767 4.6555 19.5 7.13623M21 12C21 16.9706 16.9706 21 12 21C8.81625 21 6.02325 19.3445 4.5 16.8638M19.5 3V7.5H15M4.5 20.5V16H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="avatar">KP</div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- HERO -->
+  <div class="section">
+    <div class="hero-card">
+      <div class="hero-media">
+        <span class="badge-breaking"><span class="pulse-dot"></span>Breaking News</span>
+        <img id="heroImage" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=900&q=80" alt="Featured story">
+      </div>
+      <div class="hero-body">
+        <span class="hero-cat" id="heroCategory">Technology</span>
+        <h1 id="heroTitle">Loading the latest headline…</h1>
+        <p id="heroDesc">Fetching the top story from your configured news sources.</p>
+        <div class="meta-row">
+          <span class="source-chip" id="heroSource">—</span>
+          <span class="dot"></span>
+          <span id="heroTime">—</span>
+        </div>
+        <a class="btn-primary" id="heroLink" href="#" target="_blank" rel="noopener">Read More
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12H19M19 12L13 6M19 12L13 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="section">
+    <div class="filter-bar">
+      <div class="field">
+        <label>News Source</label>
+        <select id="sourceSelect">
+          <option value="">All Sources</option>
+        </select>
+      </div>
+
+      <div class="chips" id="categoryChips">
+        <div class="chip active" data-category="">All</div>
+        <div class="chip" data-category="Technology">Technology</div>
+        <div class="chip" data-category="Business">Business</div>
+        <div class="chip" data-category="Sports">Sports</div>
+        <div class="chip" data-category="Science">Science</div>
+        <div class="chip" data-category="Health">Health</div>
+        <div class="chip" data-category="Entertainment">Entertainment</div>
+      </div>
+
+      <div class="field">
+        <label>Headlines</label>
+        <select id="limitSelect">
+          <option value="10">10 headlines</option>
+          <option value="20">20 headlines</option>
+          <option value="50">50 headlines</option>
+        </select>
+      </div>
+
+      <button class="fetch-btn" id="fetchBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3V15M12 15L8 11M12 15L16 11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18C4 19.6569 5.34315 21 7 21H17C18.6569 21 20 19.6569 20 18V17" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        Fetch News
+      </button>
+    </div>
+  </div>
+
+  <!-- LATEST HEADLINES -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Latest Headlines</h2>
+      <span class="section-sub" id="resultsSummary">Loading…</span>
+    </div>
+
+    <div class="headline-grid" id="headlineGrid">
+      <!-- Skeletons shown first via JS, then swapped for real cards -->
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6H20M4 12H20M4 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statTotal">—</div>
+          <div class="stat-label">Total Headlines</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon success">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 8V12L15 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statUpdated">—</div>
+          <div class="stat-label">Last Updated</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4H16C17.1046 4 18 4.89543 18 6V18C18 19.1046 18.8954 20 20 20H4C2.89543 20 2 19.1046 2 18V6C2 4.89543 2.89543 4 4 4Z" stroke="currentColor" stroke-width="1.7"/></svg>
+        </div>
+        <div>
+          <div class="stat-value" id="statSource">All Sources</div>
+          <div class="stat-label">Selected Source</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section">
+    <div class="actions-row">
+      <button class="btn-outline" id="exportBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3V15M12 15L8 11M12 15L16 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17V18C4 19.6569 5.34315 21 7 21H17C18.6569 21 20 19.6569 20 18V17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Export CSV
+      </button>
+      <button class="btn-outline" id="copyBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5C5 3.89543 5.89543 3 7 3H15" stroke="currentColor" stroke-width="1.8"/></svg>
+        Copy Headlines
+      </button>
+      <button class="btn-outline success" id="refreshNewsBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 12C3 7.02944 7.02944 3 12 3C15.1837 3 17.9767 4.6555 19.5 7.13623M21 12C21 16.9706 16.9706 21 12 21C8.81625 21 6.02325 19.3445 4.5 16.8638M19.5 3V7.5H15M4.5 20.5V16H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Refresh News
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-text">
+      <b>KPNews</b> © 2026 — All rights reserved.<br>
+      Built with Python, FastAPI &amp; BeautifulSoup.
+    </div>
+    <div class="social-icons">
+      <a href="#" title="Twitter / X"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 5.5C19.3 5.8 18.6 6 17.9 6.1C18.6 5.7 19.2 5 19.5 4.2C18.8 4.6 18.1 4.9 17.3 5.1C16.6 4.4 15.7 4 14.7 4C12.8 4 11.2 5.6 11.2 7.5C11.2 7.8 11.2 8 11.3 8.3C8.4 8.1 5.8 6.7 4.1 4.6C3.8 5.1 3.6 5.7 3.6 6.4C3.6 7.6 4.2 8.7 5.2 9.3C4.6 9.3 4 9.1 3.5 8.9V9C3.5 10.7 4.7 12.1 6.3 12.4C6 12.5 5.7 12.5 5.4 12.5C5.2 12.5 5 12.5 4.8 12.4C5.2 13.8 6.5 14.8 8 14.9C6.8 15.8 5.4 16.3 3.8 16.3C3.5 16.3 3.3 16.3 3 16.3C4.4 17.3 6.2 17.8 8 17.8C14.7 17.8 18.3 12.3 18.3 7.5V7C19 6.5 19.6 6 20 5.5Z" fill="currentColor"/></svg></a>
+      <a href="#" title="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4.5 3.5C3.7 3.5 3 4.2 3 5C3 5.8 3.7 6.5 4.5 6.5C5.3 6.5 6 5.8 6 5C6 4.2 5.3 3.5 4.5 3.5Z" fill="currentColor"/><rect x="3" y="8" width="3" height="12.5" fill="currentColor"/><path d="M9.5 8H12.4V9.7C12.9 8.8 14 8 15.7 8C18.6 8 19.5 9.8 19.5 12.7V20.5H16.5V13.3C16.5 11.9 16 11 14.7 11C13.6 11 13 11.8 12.7 12.5C12.6 12.8 12.5 13.2 12.5 13.6V20.5H9.5V8Z" fill="currentColor"/></svg></a>
+      <a href="#" title="RSS Feed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="18.5" r="2" fill="currentColor"/><path d="M4 11C9.5 11 13 14.5 13 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 5C13.4 5 19 10.6 19 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
+    </div>
+  </footer>
+</div>
+
+<script>
+  /* =====================================================================
+     KPNews frontend controller
+     Talks to the FastAPI backend (see /backend). Configure the API base
+     URL below -- for local dev it points at uvicorn's default port; in
+     production, set it to your deployed Render URL.
+     ===================================================================== */
+  const API_BASE = window.KPNEWS_API_BASE || 'http://localhost:8000';
+
+  const FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1495020689067-958852a7765e?w=400&q=80';
+
+  // ---- state ----
+  const state = {
+    category: '',
+    source: '',
+    q: '',
+    sort: 'latest',
+    limit: 10,
+  };
+
+  // ---- element refs ----
+  const grid = document.getElementById('headlineGrid');
+  const resultsSummary = document.getElementById('resultsSummary');
+  const sourceSelect = document.getElementById('sourceSelect');
+  const limitSelect = document.getElementById('limitSelect');
+  const searchInput = document.getElementById('searchInput');
+  const fetchBtn = document.getElementById('fetchBtn');
+  const exportBtn = document.getElementById('exportBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const refreshNewsBtn = document.getElementById('refreshNewsBtn');
+  const statTotal = document.getElementById('statTotal');
+  const statUpdated = document.getElementById('statUpdated');
+  const statSource = document.getElementById('statSource');
+
+  // ---- Dark mode toggle ----
+  const themeToggle = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  themeToggle.addEventListener('click', () => {
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  });
+
+  // ---- Category chip selection ----
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      state.category = chip.dataset.category || '';
+      loadHeadlines();
+    });
+  });
+
+  // ---- Top-nav refresh icon: same as bottom Refresh News button ----
+  document.getElementById('refreshBtn').addEventListener('click', function(){
+    const svg = this.querySelector('svg');
+    svg.style.transition = 'transform 600ms ease';
+    svg.style.transform = 'rotate(360deg)';
+    setTimeout(()=>{ svg.style.transition='none'; svg.style.transform='rotate(0deg)'; }, 650);
+    hardRefresh();
+  });
+  refreshNewsBtn.addEventListener('click', hardRefresh);
+
+  // ---- Filter bar controls ----
+  sourceSelect.addEventListener('change', () => {
+    state.source = sourceSelect.value;
+    loadHeadlines();
+  });
+  limitSelect.addEventListener('change', () => {
+    state.limit = Number(limitSelect.value);
+    loadHeadlines();
+  });
+  fetchBtn.addEventListener('click', loadHeadlines);
+
+  // ---- Search (debounced) ----
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.q = searchInput.value.trim();
+      loadHeadlines();
+    }, 350);
+  });
+
+  // ---- Bookmark toggle (client-side only) ----
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.bookmark-btn');
+    if (btn) { btn.classList.toggle('bookmarked'); }
+  });
+
+  // ---- Share button ----
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.share-btn');
+    if (!btn) return;
+    const link = btn.dataset.link;
+    const headline = btn.dataset.headline;
+    if (navigator.share) {
+      navigator.share({ title: headline, url: link }).catch(() => {});
+    } else {
+      window.open(link, '_blank');
+    }
+  });
+
+  // ---- Export CSV ----
+  exportBtn.addEventListener('click', () => {
+    const params = buildParams({ limit: Math.max(state.limit, 100) });
+    window.open(`${API_BASE}/api/export?${params}`, '_blank');
+  });
+
+  // ---- Copy Headlines ----
+  copyBtn.addEventListener('click', async () => {
+    const headlines = Array.from(grid.querySelectorAll('.news-card h3'))
+      .map(h => h.textContent.trim())
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(headlines || 'No headlines loaded yet.');
+      flashButtonLabel(copyBtn, 'Copied!');
+    } catch (err) {
+      flashButtonLabel(copyBtn, 'Copy failed');
+    }
+  });
+
+  function flashButtonLabel(btn, text){
+    const original = btn.lastChild.textContent;
+    btn.lastChild.textContent = ' ' + text;
+    setTimeout(() => { btn.lastChild.textContent = ' ' + original.trim(); }, 1400);
+  }
+
+  function buildParams(overrides = {}){
+    const merged = { ...state, ...overrides };
+    const params = new URLSearchParams();
+    if (merged.category) params.set('category', merged.category);
+    if (merged.source) params.set('source', merged.source);
+    if (merged.q) params.set('q', merged.q);
+    params.set('sort', merged.sort);
+    params.set('limit', merged.limit);
+    return params.toString();
+  }
+
+  // ---- Skeleton + card rendering ----
+  function skeletonCard(){
+    return `<div class="skel-card">
+      <div class="skel-thumb skeleton"></div>
+      <div class="skel-lines">
+        <div class="skel-line skeleton" style="width:40%"></div>
+        <div class="skel-line skeleton" style="width:90%"></div>
+        <div class="skel-line skeleton" style="width:70%"></div>
+        <div class="skel-line skeleton" style="width:50%"></div>
+      </div>
+    </div>`;
+  }
+
+  function emptyState(message){
+    return `<div style="grid-column:1/-1; text-align:center; padding:48px 20px; color:var(--text2);">
+      <p style="font-size:14.5px; margin:0;">${message}</p>
+    </div>`;
+  }
+
+  function newsCard(a){
+    const img = a.image_url || FALLBACK_IMAGE;
+    return `<div class="news-card">
+      <div class="news-thumb"><img src="${img}" alt="" onerror="this.src='${FALLBACK_IMAGE}'"></div>
+      <div class="news-body">
+        <span class="news-cat">${escapeHtml(a.category)}</span>
+        <h3>${escapeHtml(a.headline)}</h3>
+        <p>${escapeHtml(a.description)}</p>
+        <div class="news-footer">
+          <div class="news-meta"><span>${escapeHtml(a.source)}</span><span class="dot"></span><span>${escapeHtml(a.published_display)}</span></div>
+          <div class="news-actions">
+            <button class="ghost-icon bookmark-btn" title="Bookmark">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 4C6 3.44772 6.44772 3 7 3H17C17.5523 3 18 3.44772 18 4V21L12 17L6 21V4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="ghost-icon share-btn" title="Share" data-link="${escapeHtml(a.link)}" data-headline="${escapeHtml(a.headline)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="12" r="2.5" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="19" r="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8.2 10.7L15.8 6.3M8.2 13.3L15.8 17.7" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+            <a class="read-more" href="${a.link}" target="_blank" rel="noopener">Read More</a>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function escapeHtml(str){
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    }[s]));
+  }
+
+  // ---- API calls ----
+  async function fetchJson(url, options){
+    const res = await fetch(url, options);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.detail || `Request failed (${res.status})`);
+    }
+    return res.json();
+  }
+
+  async function loadSources(){
+    try {
+      const data = await fetchJson(`${API_BASE}/api/sources`);
+      Object.entries(data.sources).forEach(([id, name]) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        // avoid duplicate display names (multiple feeds share e.g. "Google News")
+        if (!Array.from(sourceSelect.options).some(o => o.value === name)) {
+          sourceSelect.appendChild(opt);
+        }
+      });
+    } catch (err) {
+      console.error('Failed to load sources', err);
+    }
+  }
+
+  async function loadHero(){
+    try {
+      const a = await fetchJson(`${API_BASE}/api/featured${state.category ? `?category=${encodeURIComponent(state.category)}` : ''}`);
+      document.getElementById('heroImage').src = a.image_url || FALLBACK_IMAGE;
+      document.getElementById('heroCategory').textContent = a.category;
+      document.getElementById('heroTitle').textContent = a.headline;
+      document.getElementById('heroDesc').textContent = a.description;
+      document.getElementById('heroSource').textContent = a.source;
+      document.getElementById('heroTime').textContent = a.published_display;
+      document.getElementById('heroLink').href = a.link;
+    } catch (err) {
+      document.getElementById('heroTitle').textContent = 'No headline available right now';
+      document.getElementById('heroDesc').textContent = 'Check your backend connection and try Refresh News.';
+    }
+  }
+
+  async function loadHeadlines(){
+    grid.innerHTML = Array(Math.min(state.limit, 8)).fill(skeletonCard()).join('');
+    resultsSummary.textContent = 'Loading…';
+
+    try {
+      const params = buildParams();
+      const data = await fetchJson(`${API_BASE}/api/news?${params}`);
+
+      if (!data.articles.length) {
+        grid.innerHTML = emptyState('No headlines match these filters. Try a different category or search term.');
+      } else {
+        grid.innerHTML = data.articles.map(newsCard).join('');
+      }
+
+      resultsSummary.textContent = `Showing ${data.count} of ${data.total_available} results`;
+      statTotal.textContent = data.total_available;
+      statUpdated.textContent = 'Just now';
+      statSource.textContent = state.source || 'All Sources';
+    } catch (err) {
+      console.error(err);
+      grid.innerHTML = emptyState(`Couldn't load headlines: ${err.message}. Is the backend running at ${API_BASE}?`);
+      resultsSummary.textContent = 'Error loading results';
+    }
+  }
+
+  async function hardRefresh(){
+    resultsSummary.textContent = 'Refreshing…';
+    try {
+      await fetchJson(`${API_BASE}/api/refresh`, { method: 'POST' });
+      await loadHero();
+      await loadHeadlines();
+    } catch (err) {
+      console.error('Refresh failed', err);
+      resultsSummary.textContent = 'Refresh failed — showing cached results';
+    }
+  }
+
+  // ---- initial load ----
+  loadSources();
+  loadHero();
+  loadHeadlines();
+</script>
+</body>
+</html>
