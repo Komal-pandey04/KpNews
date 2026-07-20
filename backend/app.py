@@ -20,7 +20,7 @@ import os
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 import io
 
 from rss_sources import CATEGORIES, SOURCES, source_display_names
@@ -174,4 +174,7 @@ def export(
 
 @app.exception_handler(404)
 async def not_found_handler(request, exc):
-    return {"error": "Not found", "detail": str(exc.detail)}
+    return JSONResponse(
+        status_code=404,
+        content={"error": "Not found", "detail": str(exc.detail)},
+    )
