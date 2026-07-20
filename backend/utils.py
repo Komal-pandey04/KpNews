@@ -11,11 +11,11 @@ any network access.
 
 from __future__ import annotations
 
+import csv
 import io
 import logging
 from typing import Optional
 
-import pandas as pd
 from dateutil import parser as date_parser
 
 from scraper import Article
@@ -93,23 +93,24 @@ def export_csv(articles: list[Article]) -> str:
     Build a CSV string (Headline, Source, Date, Link, Description) for
     the currently displayed articles. Returns the CSV as text so the
     API layer can stream it as a file download.
+
+    Uses the standard library `csv` module rather than pandas -- this
+    is a simple flat export, so pulling in pandas just adds a heavy,
+    slow-to-build dependency for no real benefit.
     """
-    if not articles:
-        df = pd.DataFrame(columns=["Headline", "Source", "Date", "Link", "Description"])
-    else:
-        df = pd.DataFrame(
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["Headline", "Source", "Date", "Link", "Description"])
+
+    for a in articles:
+        writer.writerow(
             [
-                {
-                    "Headline": a["headline"],
-                    "Source": a["source"],
-                    "Date": a["published_display"] or a["published_date"],
-                    "Link": a["link"],
-                    "Description": a["description"],
-                }
-                for a in articles
+                a["headline"],
+                a["source"],
+                a["published_display"] or a["published_date"],
+                a["link"],
+                a["description"],
             ]
         )
 
-    buffer = io.StringIO()
-    df.to_csv(buffer, index=False)
     return buffer.getvalue()
